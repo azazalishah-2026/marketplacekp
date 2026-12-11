@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F2922" />
+  <meta name="description" content="Chitral Digital Bazaar - Local Multi-Vendor Marketplace for Chitral, Pakistan" />
+  <title>Chitral Digital Bazaar | چترال ڈیجیٹل بازار</title>
+
+  <!-- Google Fonts: Outfit, Plus Jakarta Sans, Noto Nastaliq Urdu, Noto Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS v4 Browser CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Supabase JS SDK (Ready for your live keys) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      --color-brand-900: #0F2922;
+      --color-brand-700: #047857;
+      --color-brand-500: #10B981;
+      --color-brand-50: #ECFDF5;
+      --color-accent-500: #F59E0B;
+      --color-sale-500: #F43F5E;
+      --color-sky-500: #0EA5E9;
+      --font-display: 'Outfit', 'Noto Nastaliq Urdu', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans Arabic', sans-serif;
+    }
+
+    :root {
+      --bg-page: #F8FAF9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-main: #0F2922;
+      --text-muted: #475569;
+      --border-color: #E2E8F0;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #091512;
+      --bg-card: #10241E;
+      --bg-subtle: #163028;
+      --text-main: #F8FAF9;
+      --text-muted: #94A3B8;
+      --border-color: #1E3F35;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html[dir="rtl"] body {
+      line-height: 1.8;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hide scrollbar for horizontal carousels */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart {
+      animation: heartPop 0.28s ease-out;
+    }
+  </style>
+</head>
+<body class="pb-24 md:pb-12 antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Offline Banner -->
+  <div id="offlineBanner" class="hidden bg-amber-500 text-slate-950 text-xs font-semibold text-center py-1.5 px-4 sticky top-0 z-50">
+    <span data-i18n="offlineBanner">You are offline – showing saved items</span>
+  </div>
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-brand-900 to-brand-700 text-white text-xs py-1.5 px-4 text-center font-medium">
+    <span data-i18n="announcement">🏔️ Free Delivery across Chitral Town on orders above Rs. 2,000!</span>
+  </div>
+
+  <!-- Sticky Global Header -->
+  <header id="mainHeader" class="sticky top-0 z-40 transition-all duration-200 backdrop-blur-md bg-[var(--bg-card)]/90 border-b border-[var(--border-color)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Left: Drawer + Custom Mountain/Bag SVG Logo + Wordmark -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleDrawer(true)" aria-label="Menu" class="w-11 h-11 rounded-xl flex items-center justify-center hover:bg-brand-500/10 transition active:scale-95">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+
+        <a href="#/" onclick="switchWorkspace('customer')" class="flex items-center gap-2.5 group">
+          <!-- Custom SVG Logo: Mountain Peak + Shopping Bag in Brand Green -->
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-900 to-brand-700 flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 8H18L19 20H5L6 8Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M9 8V6C9 4.34315 10.3431 3 12 3C13.6569 3 15 4.34315 15 6V8" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+              <path d="M7.5 17L11 12L13.5 15L15.5 13L17.5 17H7.5Z" fill="#10B981"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-base sm:text-lg leading-tight tracking-tight">
+              Chitral <span class="text-brand-700 dark:text-brand-500">Bazaar</span>
+            </div>
+            <div class="text-[10px] text-[var(--text-muted)] hidden sm:block" data-i18n="tagline">Mountains to Doorstep</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Center: Desktop Search Bar -->
+      <div class="hidden md:flex flex-1 max-w-xl mx-4 relative">
+        <div class="w-full flex items-center surface-subtle rounded-xl border border-[var(--border-color)] focus-within:border-brand-500 px-3 h-11">
+          <i data-lucide="search" class="w-5 h-5 text-[var(--text-muted)] shrink-0"></i>
+          <input id="desktopSearchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search shops, Chitrali patti, dry fruits, mobiles..." class="w-full bg-transparent px-3 text-sm focus:outline-none" />
+          <button onclick="startVoiceSearch()" aria-label="Voice Search" class="p-1.5 text-[var(--text-muted)] hover:text-brand-500 transition" title="Voice Search (Urdu/English)">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Language, Theme, Role Switcher, Cart -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Language Toggle -->
+        <button onclick="toggleLanguage()" class="h-10 px-3 rounded-xl surface-subtle border border-[var(--border-color)] text-xs font-bold hover:border-brand-500 transition active:scale-95">
+          <span id="langLabel">اردو</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="w-10 h-10 rounded-xl surface-subtle border border-[var(--border-color)] flex items-center justify-center hover:border-brand-500 transition active:scale-95">
+          <i id="themeIcon" data-lucide="moon" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Cart Button -->
+        <button onclick="toggleCart(true)" aria-label="Cart" class="relative w-11 h-11 rounded-xl bg-brand-900 text-white flex items-center justify-center hover:bg-brand-700 transition active:scale-95 shadow-sm">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span id="headerCartBadge" class="absolute -top-1.5 -end-1.5 min-w-[20px] h-5 px-1 rounded-full bg-sale-500 text-white text-[11px] font-bold flex items-center justify-center tabular-nums">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search Strip -->
+    <div class="md:hidden px-3 pb-2.5">
+      <div class="flex items-center surface-subtle rounded-xl border border-[var(--border-color)] focus-within:border-brand-500 px-3 h-11">
+        <i data-lucide="search" class="w-5 h-5 text-[var(--text-muted)] shrink-0"></i>
+        <input id="mobileSearchInput" type="text" oninput="handleSearch(this.value)" data-i18n-placeholder="searchPlaceholder" placeholder="Search shops, products, Chitrali crafts..." class="w-full bg-transparent px-2.5 text-sm focus:outline-none" />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden p-1 text-[var(--text-muted)]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <button onclick="startVoiceSearch()" aria-label="Voice Search" class="w-9 h-9 flex items-center justify-center text-brand-700 dark:text-brand-500">
+          <i data-lucide="mic" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE 1: CUSTOMER HOME -->
+  <main id="workspace-customer" class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-8">
+
+    <!-- 1. Greeting Strip & Location Chip -->
+    <section class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight" data-i18n="greeting">Assalam-o-Alaikum, Azaz 👋</h1>
+        <p class="text-xs sm:text-sm text-[var(--text-muted)]" data-i18n="deliveringLine">Fresh from local shops • Delivering across Chitral</p>
+      </div>
+      <button onclick="cycleLocation()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-500 border border-brand-500/20 text-xs font-semibold active:scale-95 transition">
+        <i data-lucide="map-pin" class="w-4 h-4"></i>
+        <span id="currentLocationLabel">Chitral City (Ataliq Bazar)</span>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+      </button>
+    </section>
+
+    <!-- 2. Hero Carousel -->
+    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-900 via-brand-700 to-emerald-600 text-white p-5 sm:p-8 shadow-lg">
+      <div class="relative z-10 max-w-lg space-y-3">
+        <span id="heroTag" class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider">Winter Special</span>
+        <h2 id="heroTitle" class="text-2xl sm:text-4xl font-extrabold leading-tight">Pure Chitrali Patti, Pakol & Dry Fruits</h2>
+        <p id="heroSubtitle" class="text-xs sm:text-sm text-emerald-100">Order directly from verified local artisans and shops in Chitral with Cash on Delivery.</p>
+        <div class="pt-1 flex items-center gap-3">
+          <button onclick="filterByCategory('Local Crafts')" class="px-5 py-2.5 rounded-xl bg-white text-brand-900 font-bold text-sm shadow hover:bg-emerald-50 transition active:scale-95" data-i18n="shopNow">Shop Now</button>
+          <button onclick="switchWorkspace('seller')" class="px-4 py-2.5 rounded-xl bg-white/15 backdrop-blur text-white font-semibold text-sm hover:bg-white/25 transition active:scale-95" data-i18n="openShopBtn">Open Your Shop</button>
+        </div>
+      </div>
+      <!-- Decorative Mountain SVG -->
+      <svg class="absolute end-0 bottom-0 w-48 sm:w-80 h-auto opacity-20 pointer-events-none" viewBox="0 0 300 180" fill="none">
+        <path d="M0 180L95 45L165 130L220 65L300 180H0Z" fill="white"/>
+      </svg>
+      <!-- Slide Dots -->
+      <div class="flex items-center gap-1.5 mt-5">
+        <button onclick="setHeroSlide(0)" class="hero-dot w-6 h-1.5 rounded-full bg-white transition-all"></button>
+        <button onclick="setHeroSlide(1)" class="hero-dot w-2 h-1.5 rounded-full bg-white/40 transition-all"></button>
+        <button onclick="setHeroSlide(2)" class="hero-dot w-2 h-1.5 rounded-full bg-white/40 transition-all"></button>
+      </div>
+    </section>
+
+    <!-- 3. Quick Action Row -->
+    <section class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+      <button onclick="filterSpecial('deals')" class="surface-card rounded-2xl p-3 flex flex-col items-center gap-1.5 hover:shadow-md transition active:scale-95">
+        <div class="w-11 h-11 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center"><i data-lucide="flame" class="w-5 h-5"></i></div>
+        <span class="text-xs font-semibold" data-i18n="qaDeals">Flash Deals</span>
+      </button>
+      <button onclick="filterSpecial('verified')" class="surface-card rounded-2xl p-3 flex flex-col items-center gap-1.5 hover:shadow-md transition active:scale-95">
+        <div class="w-11 h-11 rounded-full bg-sky-500/10 text-sky-500 flex items-center justify-center"><i data-lucide="badge-check" class="w-5 h-5"></i></div>
+        <span class="text-xs font-semibold" data-i18n="qaVerified">Verified Shops</span>
+      </button>
+      <button onclick="filterSpecial('free_delivery')" class="surface-card rounded-2xl p-3 flex flex-col items-center gap-1.5 hover:shadow-md transition active:scale-95">
+        <div class="w-11 h-11 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center"><i data-lucide="truck" class="w-5 h-5"></i></div>
+        <span class="text-xs font-semibold" data-i18n="qaDelivery">Free Delivery</span>
+      </button>
+      <button onclick="filterByCategory('Local Crafts')" class="surface-card rounded-2xl p-3 flex flex-col items-center gap-1.5 hover:shadow-md transition active:scale-95">
+        <div class="w-11 h-11 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center"><i data-lucide="sparkles" class="w-5 h-5"></i></div>
+        <span class="text-xs font-semibold" data-i18n="qaCrafts">Local Crafts</span>
+      </button>
+      <button onclick="filterByCategory('Vehicles')" class="surface-card rounded-2xl p-3 flex flex-col items-center gap-1.5 hover:shadow-md transition active:scale-95">
+        <div class="w-11 h-11 rounded-full bg-slate-500/10 text-slate-600 dark:text-slate-300 flex items-center justify-center"><i data-lucide="car" class="w-5 h-5"></i></div>
+        <span class="text-xs font-semibold" data-i18n="qaVehicles">Vehicles</span>
+      </button>
+      <button onclick="openSpinWheel()" class="surface-card rounded-2xl p-3 flex flex-col items-center gap-1.5 hover:shadow-md transition active:scale-95 border-amber-400/50">
+        <div class="w-11 h-11 rounded-full bg-amber-400/20 text-amber-500 flex items-center justify-center"><i data-lucide="gift" class="w-5 h-5"></i></div>
+        <span class="text-xs font-semibold" data-i18n="qaSpin">Daily Spin</span>
+      </button>
+    </section>
+
+    <!-- 4. Shop Stories Row (Instagram-style Circles) -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base sm:text-lg font-bold" data-i18n="shopStories">Shop Stories</h2>
+        <span class="text-xs text-[var(--text-muted)]" data-i18n="tapToWatch">Tap to view updates</span>
+      </div>
+      <div id="storiesContainer" class="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 5. Category Grid (56px Coloured Icon Tiles) -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base sm:text-lg font-bold" data-i18n="categoriesTitle">Categories</h2>
+        <button onclick="filterByCategory('All')" class="text-xs font-bold text-brand-700 dark:text-brand-500 hover:underline" data-i18n="seeAll">See all</button>
+      </div>
+      <div id="categoriesGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 6. Flash Deals with Midnight Countdown -->
+    <section class="rounded-2xl bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-transparent border border-amber-500/25 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white text-xs font-extrabold">⚡ FLASH DEALS</span>
+          <span id="countdownTimer" class="text-xs font-bold tabular-nums bg-brand-900 text-white px-2.5 py-1 rounded-lg">04:18:45</span>
+        </div>
+        <button onclick="filterSpecial('deals')" class="text-xs font-bold text-rose-500 hover:underline" data-i18n="seeAll">See all</button>
+      </div>
+      <div id="flashDealsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 7. Featured & Verified Shops -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base sm:text-lg font-bold" data-i18n="featuredShops">Verified & Nearby Shops</h2>
+        <span class="text-xs text-[var(--text-muted)]">GPS Sorted</span>
+      </div>
+      <div id="shopsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 8. Endless Product Feed + Filter Chips -->
+    <section id="productsSection">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base sm:text-lg font-bold" id="productsHeading" data-i18n="trendingProducts">Trending & Made in Chitral</h2>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="filterByCategory('All')" class="filter-chip active px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-900 text-white">All</button>
+          <button onclick="filterByCategory('Local Crafts')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold surface-card">Chitrali Crafts</button>
+          <button onclick="filterByCategory('Grocery')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold surface-card">Dry Fruits & Honey</button>
+          <button onclick="filterByCategory('Electronics')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold surface-card">Electronics</button>
+          <button onclick="filterByCategory('Clothing')" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold surface-card">Clothing</button>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyProductsState" class="hidden text-center py-12 surface-card rounded-2xl">
+        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-brand-500/10 text-brand-700 flex items-center justify-center">
+          <i data-lucide="mountain" class="w-8 h-8"></i>
+        </div>
+        <h3 class="font-bold text-base" data-i18n="noItemsFound">No matching items found</h3>
+        <p class="text-xs text-[var(--text-muted)] mt-1 mb-4">Try clearing filters or post a request on Available Things.</p>
+        <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-brand-900 text-white text-xs font-bold">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- 9. Become a Seller Banner -->
+    <section class="rounded-2xl surface-card p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-brand-500/30">
+      <div class="space-y-1">
+        <span class="text-xs font-bold text-brand-700 dark:text-brand-500 uppercase">For Chitral Shopkeepers</span>
+        <h3 class="text-lg sm:text-xl font-extrabold">Open your digital shop in 2 minutes</h3>
+        <p class="text-xs sm:text-sm text-[var(--text-muted)]">Reach customers from Drosh to Booni & Mastuj with zero setup cost.</p>
+      </div>
+      <button onclick="switchWorkspace('seller')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-brand-900 to-brand-700 text-white font-bold text-sm shrink-0 shadow hover:opacity-95 active:scale-95 transition">
+        Start Selling Free →
+      </button>
+    </section>
+  </main>
+
+  <!-- WORKSPACE 2: ORDERS & TRACKING -->
+  <main id="workspace-orders" class="hidden max-w-4xl mx-auto px-3 sm:px-6 pt-5 space-y-5">
+    <div class="flex items-center justify-between">
+      <h1 class="text-xl font-extrabold" data-i18n="myOrders">My Orders</h1>
+      <button onclick="switchWorkspace('customer')" class="text-xs font-bold text-brand-700 dark:text-brand-500">← Back to Shop</button>
+    </div>
+    <div id="ordersListContainer" class="space-y-4">
+      <!-- Rendered by JS -->
+    </div>
+  </main>
+
+  <!-- WORKSPACE 3: SHOPKEEPER (SELLER) DASHBOARD -->
+  <main id="workspace-seller" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold text-brand-700 dark:text-brand-500">SELLER WORKSPACE</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold">Hindukush Crafts & Dry Fruits</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="shopOpenToggle" onclick="toggleShopStatus()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold border border-emerald-500/30">
+          ● Shop Open
+        </button>
+        <button onclick="openAddProductModal()" class="px-4 py-2 rounded-xl bg-brand-900 text-white text-xs font-bold flex items-center gap-1.5 shadow">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Product
+        </button>
+      </div>
+    </div>
+
+    <!-- Seller KPI Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-xs text-[var(--text-muted)]">Today's Sales</div>
+        <div class="text-xl font-extrabold tabular-nums mt-1">Rs. 18,450</div>
+        <div class="text-[11px] text-emerald-600 font-semibold mt-1">▲ 14% vs yesterday</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-xs text-[var(--text-muted)]">Pending Orders</div>
+        <div id="sellerPendingCount" class="text-xl font-extrabold tabular-nums mt-1">2</div>
+        <div class="text-[11px] text-amber-500 font-semibold mt-1">Action needed</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-xs text-[var(--text-muted)]">Total Products</div>
+        <div id="sellerProductCount" class="text-xl font-extrabold tabular-nums mt-1">8</div>
+        <div class="text-[11px] text-[var(--text-muted)] mt-1">All active</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-xs text-[var(--text-muted)]">Verification Plan</div>
+        <div class="text-base font-extrabold text-sky-500 mt-1 flex items-center gap-1">
+          <i data-lucide="badge-check" class="w-4 h-4"></i> Pro Verified
+        </div>
+        <div class="text-[11px] text-[var(--text-muted)] mt-1">Active till Jan 2027</div>
+      </div>
+    </div>
+
+    <!-- Seller Orders & Products Management -->
+    <div class="surface-card rounded-2xl p-4 space-y-3">
+      <h2 class="font-bold text-base">Manage Shop Products</h2>
+      <div id="sellerProductsList" class="divide-y divide-[var(--border-color)]">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- WORKSPACE 4: SUPER ADMIN DASHBOARD -->
+  <main id="workspace-admin" class="hidden max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <span class="text-xs font-bold text-rose-500">SUPER ADMIN PANEL</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold">Chitral Digital Bazaar Control</h1>
+      </div>
+      <button onclick="switchWorkspace('customer')" class="px-3.5 py-2 rounded-xl surface-card text-xs font-bold">Exit Admin</button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-xs text-[var(--text-muted)]">Pending Approvals</div>
+        <div class="text-2xl font-extrabold text-amber-500 mt-1">3 Shops</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-xs text-[var(--text-muted)]">Today's Platform Orders</div>
+        <div class="text-2xl font-extrabold mt-1">47</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-xs text-[var(--text-muted)]">Active Verified Shops</div>
+        <div class="text-2xl font-extrabold text-emerald-500 mt-1">28</div>
+      </div>
+      <div class="surface-card rounded-2xl p-4">
+        <div class="text-xs text-[var(--text-muted)]">Monthly GMV</div>
+        <div class="text-2xl font-extrabold tabular-nums mt-1">Rs. 412K</div>
+      </div>
+    </div>
+
+    <!-- Shop Verification Approval Queue -->
+    <div class="surface-card rounded-2xl p-4 space-y-3">
+      <h2 class="font-bold text-base">Shop Verification & Subscription Requests</h2>
+      <div id="adminShopApprovals" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- WORKSPACE 5: ACCOUNT & SETTINGS -->
+  <main id="workspace-profile" class="hidden max-w-3xl mx-auto px-3 sm:px-6 pt-5 space-y-5">
+    <div class="surface-card rounded-2xl p-5 flex items-center gap-4">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-900 to-brand-700 text-white font-display font-extrabold text-2xl flex items-center justify-center">
+        A
+      </div>
+      <div class="flex-1">
+        <h1 class="text-lg font-extrabold">Azaz</h1>
+        <p class="text-xs text-[var(--text-muted)]">Chitral, KPK • Bazaar Points: <strong class="text-amber-500" id="bazaarPoints">250 pts</strong></p>
+      </div>
+      <button onclick="switchWorkspace('seller')" class="px-3 py-2 rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-500 text-xs font-bold">Seller Mode</button>
+    </div>
+
+    <div class="surface-card rounded-2xl divide-y divide-[var(--border-color)] overflow-hidden">
+      <button onclick="toggleTheme()" class="w-full p-4 flex items-center justify-between text-start hover:bg-brand-500/5">
+        <div class="flex items-center gap-3">
+          <i data-lucide="sun-moon" class="w-5 h-5 text-brand-700 dark:text-brand-500"></i>
+          <div>
+            <div class="text-sm font-bold">Appearance (Light / Dark)</div>
+            <div class="text-xs text-[var(--text-muted)]">Switch theme for day or night browsing</div>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-[var(--text-muted)]"></i>
+      </button>
+
+      <button onclick="toggleLanguage()" class="w-full p-4 flex items-center justify-between text-start hover:bg-brand-500/5">
+        <div class="flex items-center gap-3">
+          <i data-lucide="languages" class="w-5 h-5 text-sky-500"></i>
+          <div>
+            <div class="text-sm font-bold">Language / زبان (English / اردو)</div>
+            <div class="text-xs text-[var(--text-muted)]">Full RTL support for Urdu</div>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-[var(--text-muted)]"></i>
+      </button>
+
+      <button onclick="switchWorkspace('admin')" class="w-full p-4 flex items-center justify-between text-start hover:bg-brand-500/5">
+        <div class="flex items-center gap-3">
+          <i data-lucide="shield-check" class="w-5 h-5 text-rose-500"></i>
+          <div>
+            <div class="text-sm font-bold">Super Admin Dashboard</div>
+            <div class="text-xs text-[var(--text-muted)]">Approve shops, manage banners & verification plans</div>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-[var(--text-muted)]"></i>
+      </button>
+    </div>
+  </main>
+
+  <!-- Floating WhatsApp Support Button -->
+  <a href="https://wa.me/923000000000?text=Assalam-o-Alaikum%20Chitral%20Digital%20Bazaar%20Support" target="_blank" rel="noopener" aria-label="WhatsApp Support" class="fixed bottom-20 md:bottom-6 end-4 z-30 w-12 h-12 rounded-full bg-[#25D366] text-white shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition">
+    <i data-lucide="message-circle" class="w-6 h-6"></i>
+  </a>
+
+  <!-- Mobile Bottom Navigation (5 items + safe area) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 surface-card border-t border-[var(--border-color)] px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+    <div class="grid grid-cols-5 items-center">
+      <button onclick="switchWorkspace('customer')" data-nav="customer" class="nav-btn active flex flex-col items-center justify-center min-h-[44px] text-brand-700 dark:text-brand-500">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-0.5" data-i18n="navHome">Home</span>
+      </button>
+      <button onclick="focusSearch()" class="nav-btn flex flex-col items-center justify-center min-h-[44px] text-[var(--text-muted)]">
+        <i data-lucide="search" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5" data-i18n="navSearch">Search</span>
+      </button>
+      <button onclick="toggleCart(true)" class="nav-btn relative flex flex-col items-center justify-center min-h-[44px] text-[var(--text-muted)]">
+        <div class="relative">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          <span id="bottomCartBadge" class="absolute -top-1.5 -end-2 min-w-[16px] h-4 px-1 rounded-full bg-sale-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
+        </div>
+        <span class="text-[10px] font-medium mt-0.5" data-i18n="navCart">Cart</span>
+      </button>
+      <button onclick="switchWorkspace('orders')" data-nav="orders" class="nav-btn flex flex-col items-center justify-center min-h-[44px] text-[var(--text-muted)]">
+        <i data-lucide="package" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5" data-i18n="navOrders">Orders</span>
+      </button>
+      <button onclick="switchWorkspace('profile')" data-nav="profile" class="nav-btn flex flex-col items-center justify-center min-h-[44px] text-[var(--text-muted)]">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5" data-i18n="navAccount">Account</span>
+      </button>
+    </div>
+  </main>
+  </nav>
+
+  <!-- SIDE DRAWER -->
+  <div id="sideDrawerBackdrop" onclick="toggleDrawer(false)" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs"></div>
+  <aside id="sideDrawer" class="fixed top-0 bottom-0 start-0 z-50 w-72 surface-card border-e border-[var(--border-color)] -translate-x-full rtl:translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-[var(--border-color)] flex items-center justify-between">
+      <span class="font-display font-extrabold text-lg">Chitral Bazaar</span>
+      <button onclick="toggleDrawer(false)" class="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-brand-500/10">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div class="p-3 space-y-4 overflow-y-auto flex-1 text-sm">
+      <div>
+        <div class="px-3 text-[11px] font-bold uppercase text-[var(--text-muted)] mb-1">Shopping</div>
+        <button onclick="switchWorkspace('customer'); toggleDrawer(false)" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-brand-500/10 font-semibold"><i data-lucide="home" class="w-4 h-4"></i> Home</button>
+        <button onclick="filterSpecial('deals'); toggleDrawer(false)" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-brand-500/10"><i data-lucide="flame" class="w-4 h-4 text-rose-500"></i> Flash Deals</button>
+        <button onclick="filterByCategory('Vehicles'); toggleDrawer(false)" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-brand-500/10"><i data-lucide="car" class="w-4 h-4"></i> Vehicles Marketplace</button>
+      </div>
+      <div>
+        <div class="px-3 text-[11px] font-bold uppercase text-[var(--text-muted)] mb-1">My Account</div>
+        <button onclick="switchWorkspace('orders'); toggleDrawer(false)" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-brand-500/10"><i data-lucide="package" class="w-4 h-4"></i> My Orders</button>
+        <button onclick="switchWorkspace('profile'); toggleDrawer(false)" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-brand-500/10"><i data-lucide="settings" class="w-4 h-4"></i> Settings</button>
+      </div>
+      <div>
+        <div class="px-3 text-[11px] font-bold uppercase text-[var(--text-muted)] mb-1">Business & Admin</div>
+        <button onclick="switchWorkspace('seller'); toggleDrawer(false)" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-brand-500/10 text-brand-700 dark:text-brand-500 font-semibold"><i data-lucide="store" class="w-4 h-4"></i> Seller Dashboard</button>
+        <button onclick="switchWorkspace('admin'); toggleDrawer(false)" class="w-full px-3 py-2.5 rounded-xl flex items-center gap-3 hover:bg-brand-500/10 text-rose-500 font-semibold"><i data-lucide="shield" class="w-4 h-4"></i> Super Admin</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CART & CHECKOUT DRAWER -->
+  <div id="cartBackdrop" onclick="toggleCart(false)" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs"></div>
+  <aside id="cartDrawer" class="fixed top-0 bottom-0 end-0 z-50 w-full max-w-md surface-card border-s border-[var(--border-color)] translate-x-full rtl:-translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-[var(--border-color)] flex items-center justify-between">
+      <h2 class="font-display font-extrabold text-lg" data-i18n="yourCart">Your Cart</h2>
+      <button onclick="toggleCart(false)" class="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-brand-500/10">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div id="cartFooter" class="p-4 border-t border-[var(--border-color)] space-y-3 bg-[var(--bg-subtle)]">
+      <!-- Landmark / Address input for Chitral -->
+      <div>
+        <label class="text-xs font-bold block mb-1">Delivery Landmark (Chitral)</label>
+        <input id="checkoutLandmark" type="text" placeholder="e.g. Near Ataliq Bridge / Shahi Masjid Road" class="w-full px-3 py-2 rounded-xl surface-card text-xs focus:outline-none focus:border-brand-500" />
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-[var(--text-muted)]">Payment Method</span>
+        <span class="font-bold text-emerald-600">Cash on Delivery (COD)</span>
+      </div>
+      <div class="flex items-center justify-between text-base font-extrabold">
+        <span>Total</span>
+        <span id="cartTotalAmount" class="tabular-nums">Rs. 0</span>
+      </div>
+      <button onclick="placeOrder()" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-900 to-brand-700 text-white font-bold text-sm shadow-md hover:opacity-95 active:scale-98 transition">
+        Place Order (Cash on Delivery)
+      </button>
+    </div>
+  </aside>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="productModalContent" class="surface-card w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- STORY VIEWER MODAL -->
+  <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-sm rounded-3xl overflow-hidden bg-slate-900 text-white shadow-2xl">
+      <div class="h-1 bg-white/20 w-full"><div id="storyProgress" class="h-full bg-brand-500 w-0 transition-all duration-[4000ms] linear"></div></div>
+      <div class="p-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div id="storyShopAvatar" class="w-9 h-9 rounded-full bg-brand-700 flex items-center justify-center font-bold"></div>
+          <div>
+            <div id="storyShopName" class="text-sm font-bold"></div>
+            <div class="text-[11px] text-slate-300">Just now • Chitral</div>
+          </div>
+        </div>
+        <button onclick="closeStory()" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <img id="storyImage" src="" alt="Story" class="w-full h-80 object-cover" />
+      <div class="p-4 space-y-3">
+        <p id="storyCaption" class="text-sm"></p>
+        <button onclick="closeStory()" class="w-full py-2.5 rounded-xl bg-brand-500 text-slate-950 font-bold text-xs">Browse Shop Products</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT MODAL (SELLER) -->
+  <div id="addProductModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="surface-card w-full max-w-md rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">Add New Product</h3>
+        <button onclick="closeAddProductModal()" class="p-1"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="newProdName" type="text" placeholder="Product Name (e.g. Pure Salajeet 50g)" class="w-full px-3 py-2.5 rounded-xl surface-subtle border border-[var(--border-color)] text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="newProdPrice" type="number" placeholder="Price (Rs.)" class="w-full px-3 py-2.5 rounded-xl surface-subtle border border-[var(--border-color)] text-sm" />
+        <select id="newProdCat" class="w-full px-3 py-2.5 rounded-xl surface-subtle border border-[var(--border-color)] text-sm">
+          <option value="Local Crafts">Local Crafts</option>
+          <option value="Grocery">Dry Fruits & Honey</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Electronics">Electronics</option>
+        </select>
+      </div>
+      <input id="newProdImg" type="url" placeholder="External Image URL (Optional)" class="w-full px-3 py-2.5 rounded-xl surface-subtle border border-[var(--border-color)] text-sm" />
+      <button onclick="saveNewProduct()" class="w-full py-2.5 rounded-xl bg-brand-900 text-white font-bold text-sm">Publish Product</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-20 end-4 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-brand-900 text-white text-xs font-semibold shadow-2xl border border-brand-500/30">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500"></i>
+    <span id="toastMessage">Added to cart!</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. SUPABASE CONFIGURATION (Optional Live Sync)
+    // ==========================================
+    const SUPABASE_URL = ''; // Paste your Supabase Project URL here
+    const SUPABASE_ANON_KEY = ''; // Paste your Supabase Anon Key here
+    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // ==========================================
+    // 2. BILINGUAL DICTIONARY (EN / URDU RTL)
+    // ==========================================
+    const I18N = {
+      en: {
+        offlineBanner: "You are offline – showing saved items",
+        announcement: "🏔️ Free Delivery across Chitral Town on orders above Rs. 2,000!",
+        tagline: "Mountains to Doorstep",
+        searchPlaceholder: "Search shops, products, Chitrali crafts...",
+        greeting: "Assalam-o-Alaikum, Azaz 👋",
+        deliveringLine: "Fresh from local shops • Delivering across Chitral",
+        shopNow: "Shop Now",
+        openShopBtn: "Open Your Shop",
+        qaDeals: "Flash Deals",
+        qaVerified: "Verified Shops",
+        qaDelivery: "Free Delivery",
+        qaCrafts: "Local Crafts",
+        qaVehicles: "Vehicles",
+        qaSpin: "Daily Spin",
+        shopStories: "Shop Stories",
+        tapToWatch: "Tap to view updates",
+        categoriesTitle: "Categories",
+        seeAll: "See all",
+        featuredShops: "Verified & Nearby Shops",
+        trendingProducts: "Trending & Made in Chitral",
+        noItemsFound: "No matching items found",
+        myOrders: "My Orders",
+        yourCart: "Your Cart",
+        navHome: "Home",
+        navSearch: "Search",
+        navCart: "Cart",
+        navOrders: "Orders",
+        navAccount: "Account"
+      },
+      ur: {
+        offlineBanner: "آپ آف لائن ہیں – محفوظ شدہ اشیاء دکھائی جا رہی ہیں",
+        announcement: "🏔️ چترال شہر میں 2,000 روپے سے زائد کے آرڈر پر مفت ڈیلیوری!",
+        tagline: "پہاڑوں سے آپ کی دہلیز تک",
+        searchPlaceholder: "دکانیں، چترالی پٹی، خشک میوہ جات تلاش کریں...",
+        greeting: "السلام علیکم، عزاز 👋",
+        deliveringLine: "مقامی دکانوں سے براہ راست • پورے چترال میں ڈیلیوری",
+        shopNow: "ابھی خریداری کریں",
+        openShopBtn: "اپنی دکان کھولیں",
+        qaDeals: "فلیش ڈیلز",
+        qaVerified: "تصدیق شدہ دکانیں",
+        qaDelivery: "مفت ڈیلیوری",
+        qaCrafts: "مقامی دستکاری",
+        qaVehicles: "گاڑیاں",
+        qaSpin: "روزانہ انعام",
+        shopStories: "دکانوں کی سٹوریز",
+        tapToWatch: "اپڈیٹس دیکھنے کے لیے کلک کریں",
+        categoriesTitle: "کیٹیگریز",
+        seeAll: "سب دیکھیں",
+        featuredShops: "تصدیق شدہ اور قریبی دکانیں",
+        trendingProducts: "مقبول اور چترالی مصنوعات",
+        noItemsFound: "کوئی چیز نہیں ملی",
+        myOrders: "میرے آرڈرز",
+        yourCart: "آپ کی ٹوکری",
+        navHome: "ہوم",
+        navSearch: "تلاش",
+        navCart: "کارٹ",
+        navOrders: "آرڈرز",
+        navAccount: "اکاؤنٹ"
+      }
+    };
+
+    // ==========================================
+    // 3. DATA STORE (Categories, Stories, Shops, Products)
+    // ==========================================
+    const CATEGORIES = [
+      { id: 'Local Crafts', name: 'Crafts', ur: 'دستکاری', icon: 'sparkles', bg: 'from-amber-400/20 to-orange-500/20 text-amber-600' },
+      { id: 'Grocery', name: 'Dry Fruits', ur: 'میوہ جات', icon: 'shopping-basket', bg: 'from-emerald-400/20 to-green-600/20 text-emerald-600' },
+      { id: 'Clothing', name: 'Clothing', ur: 'ملبوسات', icon: 'shirt', bg: 'from-pink-400/20 to-rose-500/20 text-pink-600' },
+      { id: 'Electronics', name: 'Electronics', ur: 'الیکٹرانکس', icon: 'smartphone', bg: 'from-sky-400/20 to-blue-600/20 text-sky-600' },
+      { id: 'Home', name: 'Home', ur: 'گھریلو', icon: 'home', bg: 'from-teal-400/20 to-emerald-500/20 text-teal-600' },
+      { id: 'Health', name: 'Salajeet', ur: 'سلاجیت', icon: 'heart-pulse', bg: 'from-rose-400/20 to-red-600/20 text-rose-600' },
+      { id: 'Books', name: 'Books', ur: 'کتب', icon: 'book-open', bg: 'from-violet-400/20 to-purple-600/20 text-violet-600' },
+      { id: 'Vehicles', name: 'Vehicles', ur: 'گاڑیاں', icon: 'car', bg: 'from-slate-400/20 to-slate-600/20 text-slate-600 dark:text-slate-300' }
+    ];
+
+    const STORIES = [
+      { id: 1, shop: 'Hindukush Crafts', avatar: 'HC', caption: 'Fresh hand-woven Chitrali Patti rolls arrived from Garam Chashma!', img: 'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=600&q=80', seen: false },
+      { id: 2, shop: 'Tirich Mir Honey', avatar: 'TM', caption: '100% pure wild mountain honey harvested this week.', img: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80', seen: false },
+      { id: 3, shop: 'Chitral Tech Hub', avatar: 'CT', caption: 'New Pixel & Samsung accessories in stock at Ataliq Bazar.', img: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80', seen: false },
+      { id: 4, shop: 'Booni Dry Fruits', avatar: 'BD', caption: 'Organic walnuts, almonds & dried apricots ready for delivery.', img: 'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=600&q=80', seen: true }
+    ];
+
+    let SHOPS = [
+      { id: 's1', name: 'Hindukush Crafts & Wool', area: 'Ataliq Bazar, Chitral', distance: '0.8 km', rating: 4.9, verified: true, open: true, freeDelivery: true, status: 'Approved' },
+      { id: 's2', name: 'Tirich Mir Organic Store', area: 'Chew Bazar, Chitral', distance: '1.2 km', rating: 4.8, verified: true, open: true, freeDelivery: true, status: 'Approved' },
+      { id: 's3', name: 'Chitral Mobile & Tech', area: 'New Bazar, Chitral', distance: '1.5 km', rating: 4.6, verified: true, open: true, freeDelivery: false, status: 'Approved' },
+      { id: 's4', name: 'Kalash Valley Treasures', area: 'Bumburet / Chitral', distance: '3.4 km', rating: 4.9, verified: false, open: true, freeDelivery: false, status: 'Pending' }
+    ];
+
+    let PRODUCTS = [
+      { id: 'p1', name: 'Original Chitrali Wool Pakol Cap', category: 'Local Crafts', price: 1450, oldPrice: 1800, rating: 4.9, reviews: 42, shopId: 's1', shopName: 'Hindukush Crafts & Wool', verified: true, flashDeal: true, stockLeft: 4, img: 'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=600&q=80', desc: 'Handcrafted pure sheep wool Pakol made by local artisans in Chitral. Warm, lightweight, and authentic.' },
+      { id: 'p2', name: 'Pure Wild Mountain Honey (1 kg)', category: 'Grocery', price: 2800, oldPrice: 3200, rating: 5.0, reviews: 67, shopId: 's2', shopName: 'Tirich Mir Organic Store', verified: true, flashDeal: true, stockLeft: 3, img: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80', desc: 'Unprocessed organic honey collected from high-altitude flora of Chitral.' },
+      { id: 'p3', name: 'Premium Chitrali Patti Waistcoat', category: 'Clothing', price: 4500, oldPrice: 5200, rating: 4.8, reviews: 29, shopId: 's1', shopName: 'Hindukush Crafts & Wool', verified: true, flashDeal: false, stockLeft: 9, img: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=600&q=80', desc: 'Tailored hand-woven Chitrali Patti waistcoat with traditional embroidery.' },
+      { id: 'p4', name: 'Organic Paper-Shell Walnuts (1 kg)', category: 'Grocery', price: 1100, oldPrice: 1350, rating: 4.7, reviews: 51, shopId: 's2', shopName: 'Tirich Mir Organic Store', verified: true, flashDeal: true, stockLeft: 6, img: 'https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=600&q=80', desc: 'Freshly harvested thin-shell walnuts from Upper Chitral orchards.' },
+      { id: 'p5', name: 'Pure Himalayan Salajeet (30g)', category: 'Health', price: 2200, oldPrice: 2600, rating: 4.9, reviews: 38, shopId: 's2', shopName: 'Tirich Mir Organic Store', verified: true, flashDeal: true, stockLeft: 2, img: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80', desc: 'Sun-dried purified Salajeet sourced from Hindukush cliffs.' },
+      { id: 'p6', name: 'Fast 30W USB-C PD Charger', category: 'Electronics', price: 1850, oldPrice: 2200, rating: 4.6, reviews: 19, shopId: 's3', shopName: 'Chitral Mobile & Tech', verified: true, flashDeal: false, stockLeft: 12, img: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80', desc: 'Original fast charger compatible with Google Pixel, Samsung, and iPhone.' },
+      { id: 'p7', name: 'Handwoven Chitrali Wool Shawl', category: 'Local Crafts', price: 3600, oldPrice: 4200, rating: 4.9, reviews: 24, shopId: 's1', shopName: 'Hindukush Crafts & Wool', verified: true, flashDeal: false, stockLeft: 5, img: 'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=600&q=80', desc: 'Soft, warm winter shawl woven on traditional wooden looms.' },
+      { id: 'p8', name: 'Toyota Prado TZ 4x4 (Chitral Reg)', category: 'Vehicles', price: 4850000, oldPrice: null, rating: 4.8, reviews: 7, shopId: 's3', shopName: 'Chitral Mobile & Tech', verified: true, flashDeal: false, stockLeft: 1, img: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=600&q=80', desc: 'Well-maintained 4x4 SUV ideal for Lowari Tunnel & Upper Chitral roads.' }
+    ];
+
+    // ==========================================
+    // 4. APPLICATION STATE (LocalStorage Synced)
+    // ==========================================
+    let state = {
+      lang: localStorage.getItem('cdb_lang') || 'en',
+      theme: localStorage.getItem('cdb_theme') || 'light',
+      cart: JSON.parse(localStorage.getItem('cdb_cart') || '[]'),
+      likes: JSON.parse(localStorage.getItem('cdb_likes') || '[]'),
+      orders: JSON.parse(localStorage.getItem('cdb_orders') || '[]'),
+      points: parseInt(localStorage.getItem('cdb_points') || '250', 10),
+      activeCategory: 'All',
+      activeSpecial: null,
+      searchQuery: '',
+      locationIdx: 0,
+      shopOpen: true
+    };
+
+    const LOCATIONS = [
+      'Chitral City (Ataliq Bazar)',
+      'Drosh Main Bazar',
+      'Booni Upper Chitral',
+      'Garam Chashma',
+      'Mastuj Town'
+    ];
+
+    const HERO_SLIDES = [
+      { tag: 'Winter Special', title: 'Pure Chitrali Patti, Pakol & Dry Fruits', sub: 'Order directly from verified local artisans and shops in Chitral with Cash on Delivery.' },
+      { tag: 'Verified Shops', title: 'Shop Safely with Blue-Tick Sellers', sub: 'Every subscribed shop is physically verified in Chitral for quality & trust.' },
+      { tag: 'Fast Local Delivery', title: 'Same-Day Delivery in Chitral Town', sub: 'Add your nearest landmark at checkout for accurate doorstep delivery.' }
+    ];
+
+    // ==========================================
+    // 5. INITIALIZATION & RENDERING
+    // ==========================================
+    function init() {
+      applyTheme(state.theme);
+      applyLanguage(state.lang);
+      renderStories();
+      renderCategories();
+      renderFlashDeals();
+      renderShops();
+      renderProducts();
+      updateCartUI();
+      renderOrders();
+      renderSellerProducts();
+      renderAdminApprovals();
+      startCountdown();
+      lucide.createIcons();
+
+      window.addEventListener('online', () => document.getElementById('offlineBanner').classList.add('hidden'));
+      window.addEventListener('offline', () => document.getElementById('offlineBanner').classList.remove('hidden'));
+    }
+
+    function renderStories() {
+      const container = document.getElementById('storiesContainer');
+      container.innerHTML = STORIES.map(s => `
+        <button onclick="openStory(${s.id})" class="flex flex-col items-center gap-1.5 shrink-0 group">
+          <div class="p-0.5 rounded-full ${s.seen ? 'bg-slate-300 dark:bg-slate-700' : 'bg-gradient-to-tr from-amber-400 via-rose-500 to-brand-500'}">
+            <div class="w-14 h-14 rounded-full surface-card flex items-center justify-center font-display font-extrabold text-sm group-hover:scale-95 transition">
+              ${s.avatar}
+            </div>
+          </div>
+          <span class="text-[11px] font-medium max-w-[72px] truncate">${s.shop}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categoriesGrid');
+      grid.innerHTML = CATEGORIES.map(c => `
+        <button onclick="filterByCategory('${c.id}')" class="flex flex-col items-center gap-1.5 group active:scale-95 transition">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${c.bg} flex items-center justify-center shadow-xs group-hover:shadow-md transition">
+            <i data-lucide="${c.icon}" class="w-6 h-6"></i>
+          </div>
+          <span class="text-xs font-semibold text-center">${state.lang === 'ur' ? c.ur : c.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function productCardHTML(p, compact = false) {
+      const isLiked = state.likes.includes(p.id);
+      const discount = p.oldPrice ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+      const cartItem = state.cart.find(item => item.id === p.id);
+
+      return `
+        <div class="surface-card rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-lg transition group">
+          <div class="relative aspect-square bg-slate-100 dark:bg-slate-800 overflow-hidden cursor-pointer" onclick="openProductDetail('${p.id}')">
+            <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='https://placehold.co/400x400/0F2922/FFFFFF?text=Chitral+Bazaar'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${discount > 0 ? `<span class="absolute top-2 start-2 px-2 py-0.5 rounded-full bg-sale-500 text-white text-[10px] font-extrabold">-${discount}%</span>` : ''}
+            <button onclick="event.stopPropagation(); toggleLike('${p.id}', this)" aria-label="Favorite" class="absolute top-2 end-2 w-9 h-9 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur flex items-center justify-center shadow-sm active:scale-90 transition">
+              <i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}"></i>
+            </button>
+          </div>
+
+          <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                <span class="truncate">${p.shopName}</span>
+                ${p.verified ? `<i data-lucide="badge-check" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>` : ''}
+              </div>
+              <h3 onclick="openProductDetail('${p.id}')" class="font-bold text-xs sm:text-sm line-clamp-2 mt-0.5 cursor-pointer hover:text-brand-700 dark:hover:text-brand-500">${p.name}</h3>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center gap-1 text-[11px]">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                <span class="font-bold">${p.rating}</span>
+                <span class="text-[var(--text-muted)]">(${p.reviews})</span>
+              </div>
+
+              ${compact && p.stockLeft ? `
+                <div>
+                  <div class="flex justify-between text-[10px] font-semibold text-rose-500 mb-0.5">
+                    <span>Only ${p.stockLeft} left</span>
+                    <span>Hot</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-rose-500/15 overflow-hidden">
+                    <div class="h-full bg-rose-500 rounded-full" style="width: ${Math.max(20, 100 - p.stockLeft * 12)}%"></div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-between gap-1 pt-1">
+                <div>
+                  <div class="font-extrabold text-sm sm:text-base tabular-nums text-brand-900 dark:text-brand-500">Rs. ${p.price.toLocaleString()}</div>
+                  ${p.oldPrice ? `<div class="text-[11px] text-[var(--text-muted)] line-through tabular-nums">Rs. ${p.oldPrice.toLocaleString()}</div>` : ''}
+                </div>
+
+                ${cartItem ? `
+                  <div class="flex items-center gap-1.5 bg-brand-900 text-white rounded-xl px-2 py-1">
+                    <button onclick="updateQty('${p.id}', -1)" class="w-6 h-6 flex items-center justify-center font-bold">-</button>
+                    <span class="text-xs font-bold tabular-nums">${cartItem.qty}</span>
+                    <button onclick="updateQty('${p.id}', 1)" class="w-6 h-6 flex items-center justify-center font-bold">+</button>
+                  </div>
+                ` : `
+                  <button onclick="addToCart('${p.id}')" aria-label="Add to cart" class="h-9 px-3 rounded-xl bg-brand-900 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFlashDeals() {
+      const deals = PRODUCTS.filter(p => p.flashDeal).slice(0, 4);
+      document.getElementById('flashDealsGrid').innerHTML = deals.map(p => productCardHTML(p, true)).join('');
+    }
+
+    function renderShops() {
+      const grid = document.getElementById('shopsGrid');
+      grid.innerHTML = SHOPS.filter(s => s.status === 'Approved').map(s => `
+        <div class="surface-card rounded-2xl p-4 flex items-center justify-between gap-3 hover:shadow-md transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-900 to-brand-700 text-white font-display font-extrabold text-base flex items-center justify-center shrink-0">
+              ${s.name.slice(0, 2).toUpperCase()}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <h3 class="font-bold text-sm truncate">${s.name}</h3>
+                ${s.verified ? `<i data-lucide="badge-check" class="w-4 h-4 text-sky-500 shrink-0"></i>` : ''}
+              </div>
+              <p class="text-xs text-[var(--text-muted)] truncate">${s.area} • ${s.distance}</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="inline-flex items-center gap-0.5 text-[11px] font-bold text-amber-500"><i data-lucide="star" class="w-3 h-3 fill-amber-400"></i> ${s.rating}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600">Open now</span>
+                ${s.freeDelivery ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-600">Free Delivery</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <button onclick="filterByShop('${s.id}')" class="px-3 py-2 rounded-xl surface-subtle text-xs font-bold hover:bg-brand-500/15 shrink-0">Visit</button>
+        </div>
+      `).join('');
+    }
+
+    function renderProducts() {
+      let filtered = [...PRODUCTS];
+
+      if (state.activeCategory !== 'All') {
+        filtered = filtered.filter(p => p.category === state.activeCategory);
+      }
+      if (state.activeSpecial === 'deals') {
+        filtered = filtered.filter(p => p.flashDeal);
+      } else if (state.activeSpecial === 'verified') {
+        filtered = filtered.filter(p => p.verified);
+      } else if (state.activeSpecial === 'free_delivery') {
+        const freeShopIds = SHOPS.filter(s => s.freeDelivery).map(s => s.id);
+        filtered = filtered.filter(p => freeShopIds.includes(p.shopId));
+      } else if (state.activeSpecial && state.activeSpecial.startsWith('shop:')) {
+        const sid = state.activeSpecial.split(':')[1];
+        filtered = filtered.filter(p => p.shopId === sid);
+      }
+
+      if (state.searchQuery.trim()) {
+        const q = state.searchQuery.toLowerCase();
+        filtered = filtered.filter(p =>
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.shopName.toLowerCase().includes(q)
+        );
+      }
+
+      const grid = document.getElementById('productsGrid');
+      const empty = document.getElementById('emptyProductsState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = filtered.map(p => productCardHTML(p, false)).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // 6. INTERACTIONS: CART, LIKES, SEARCH, VOICE
+    // ==========================================
+    function addToCart(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = state.cart.find(c => c.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ ...prod, qty: 1 });
+      }
+      saveState();
+      updateCartUI();
+      renderFlashDeals();
+      renderProducts();
+      if (navigator.vibrate) navigator.vibrate(30);
+      showToast(`Added "${prod.name}" to cart`);
+    }
+
+    function updateQty(productId, delta) {
+      const idx = state.cart.findIndex(c => c.id === productId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      saveState();
+      updateCartUI();
+      renderFlashDeals();
+      renderProducts();
+    }
+
+    function updateCartUI() {
+      const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalAmt = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      document.getElementById('headerCartBadge').textContent = totalQty;
+      document.getElementById('bottomCartBadge').textContent = totalQty;
+      document.getElementById('cartTotalAmount').textContent = `Rs. ${totalAmt.toLocaleString()}`;
+
+      const container = document.getElementById('cartItemsContainer');
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 space-y-2">
+            <i data-lucide="shopping-bag" class="w-12 h-12 mx-auto text-[var(--text-muted)]"></i>
+            <p class="font-bold text-sm">Your cart is empty</p>
+            <p class="text-xs text-[var(--text-muted)]">Explore Chitrali crafts, dry fruits, and electronics.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = state.cart.map(item => `
+          <div class="surface-subtle rounded-xl p-3 flex items-center gap-3">
+            <img src="${item.img}" class="w-14 h-14 rounded-lg object-cover" />
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-bold truncate">${item.name}</div>
+              <div class="text-[11px] text-[var(--text-muted)]">${item.shopName}</div>
+              <div class="text-xs font-extrabold text-brand-700 dark:text-brand-500 mt-1">Rs. ${(item.price * item.qty).toLocaleString()}</div>
+            </div>
+            <div class="flex items-center gap-2 surface-card rounded-lg px-2 py-1">
+              <button onclick="updateQty('${item.id}', -1)" class="font-bold text-sm px-1">-</button>
+              <span class="text-xs font-bold tabular-nums">${item.qty}</span>
+              <button onclick="updateQty('${item.id}', 1)" class="font-bold text-sm px-1">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function placeOrder() {
+      if (state.cart.length === 0) {
+        showToast('Your cart is empty!');
+        return;
+      }
+      const landmark = document.getElementById('checkoutLandmark').value.trim() || LOCATIONS[state.locationIdx];
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const newOrder = {
+        id: 'CDB-' + Math.floor(10000 + Math.random() * 90000),
+        date: new Date().toLocaleDateString(),
+        landmark,
+        total,
+        status: 'Placed',
+        items: [...state.cart]
+      };
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      state.points += 50;
+      saveState();
+      updateCartUI();
+      renderFlashDeals();
+      renderProducts();
+      renderOrders();
+      toggleCart(false);
+      switchWorkspace('orders');
+      showToast(`Order ${newOrder.id} placed! +50 Bazaar Points 🎉`);
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersListContainer');
+      if (state.orders.length === 0) {
+        container.innerHTML = `<div class="surface-card rounded-2xl p-8 text-center text-sm text-[var(--text-muted)]">No orders yet. Place your first Cash on Delivery order!</div>`;
+        return;
+      }
+      container.innerHTML = state.orders.map(o => `
+        <div class="surface-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-extrabold text-sm">${o.id}</span>
+              <span class="text-xs text-[var(--text-muted)] ms-2">${o.date}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 text-xs font-bold">${o.status}</span>
+          </div>
+          <div class="text-xs text-[var(--text-muted)]">📍 Landmark: <strong>${o.landmark}</strong></div>
+          <div class="text-xs space-y-1">
+            ${o.items.map(i => `<div>• ${i.name} × ${i.qty} (Rs. ${(i.price * i.qty).toLocaleString()})</div>`).join('')}
+          </div>
+          <!-- Order Lifecycle Bar -->
+          <div class="grid grid-cols-4 gap-1 pt-2 text-center text-[10px] font-bold">
+            <div class="p-1.5 rounded-lg bg-brand-700 text-white">1. Placed</div>
+            <div class="p-1.5 rounded-lg surface-subtle text-[var(--text-muted)]">2. Confirmed</div>
+            <div class="p-1.5 rounded-lg surface-subtle text-[var(--text-muted)]">3. On Way</div>
+            <div class="p-1.5 rounded-lg surface-subtle text-[var(--text-muted)]">4. Delivered</div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-[var(--border-color)]">
+            <span class="font-extrabold text-sm">Total: Rs. ${o.total.toLocaleString()}</span>
+            ${o.status === 'Placed' ? `<button onclick="cancelOrder('${o.id}')" class="text-xs font-bold text-rose-500 hover:underline">Cancel Order</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function cancelOrder(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = 'Cancelled';
+        saveState();
+        renderOrders();
+        showToast(`Order ${orderId} cancelled`);
+      }
+    }
+
+    function toggleLike(productId, btn) {
+      const idx = state.likes.indexOf(productId);
+      if (idx === -1) {
+        state.likes.push(productId);
+        showToast('Saved to Favorites ❤️');
+      } else {
+        state.likes.splice(idx, 1);
+      }
+      saveState();
+      renderFlashDeals();
+      renderProducts();
+    }
+
+    function openProductDetail(productId) {
+      const p = PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+      const modal = document.getElementById('productModal');
+      const content = document.getElementById('productModalContent');
+      content.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-brand-700 dark:text-brand-500">${p.category}</span>
+          <button onclick="closeProductModal()" class="w-9 h-9 rounded-full surface-subtle flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <img src="${p.img}" class="w-full h-64 object-cover rounded-2xl" />
+        <div>
+          <div class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+            <span>${p.shopName}</span>
+            ${p.verified ? `<i data-lucide="badge-check" class="w-4 h-4 text-sky-500"></i>` : ''}
+          </div>
+          <h2 class="text-xl font-extrabold mt-1">${p.name}</h2>
+          <div class="flex items-baseline gap-2 mt-2">
+            <span class="text-2xl font-extrabold text-brand-700 dark:text-brand-500 tabular-nums">Rs. ${p.price.toLocaleString()}</span>
+            ${p.oldPrice ? `<span class="text-sm text-[var(--text-muted)] line-through tabular-nums">Rs. ${p.oldPrice.toLocaleString()}</span>` : ''}
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">${p.desc}</p>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <a href="https://wa.me/923000000000?text=Assalam-o-Alaikum,%20I%20want%20to%20ask%20about%20${encodeURIComponent(p.name)}" target="_blank" class="py-3 rounded-xl bg-[#25D366] text-white font-bold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Seller
+          </a>
+          <button onclick="addToCart('${p.id}'); closeProductModal()" class="py-3 rounded-xl bg-brand-900 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i> Add to Cart
+          </button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // 7. SEARCH, FILTERS & VOICE SEARCH
+    // ==========================================
+    function handleSearch(val) {
+      state.searchQuery = val;
+      document.getElementById('desktopSearchInput').value = val;
+      document.getElementById('mobileSearchInput').value = val;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      switchWorkspace('customer');
+      renderProducts();
+    }
+
+    function clearSearch() {
+      handleSearch('');
+    }
+
+    function focusSearch() {
+      switchWorkspace('customer');
+      const el = window.innerWidth < 768 ? document.getElementById('mobileSearchInput') : document.getElementById('desktopSearchInput');
+      el.focus();
+    }
+
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Voice search not supported on this browser');
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = state.lang === 'ur' ? 'ur-PK' : 'en-US';
+      showToast('Listening... Speak now 🎙️');
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        handleSearch(transcript);
+        showToast(`Searched: "${transcript}"`);
+      };
+      recognition.start();
+    }
+
+    function filterByCategory(cat) {
+      state.activeCategory = cat;
+      state.activeSpecial = null;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        const isMatch = btn.textContent.includes(cat) || (cat === 'All' && btn.textContent === 'All');
+        btn.className = isMatch
+          ? 'filter-chip active px-3 py-1.5 rounded-full text-xs font-semibold bg-brand-900 text-white'
+          : 'filter-chip px-3 py-1.5 rounded-full text-xs font-semibold surface-card';
+      });
+      renderProducts();
+      document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function filterSpecial(type) {
+      state.activeSpecial = type;
+      state.activeCategory = 'All';
+      renderProducts();
+      document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function filterByShop(shopId) {
+      state.activeSpecial = 'shop:' + shopId;
+      state.activeCategory = 'All';
+      renderProducts();
+      document.getElementById('productsSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetFilters() {
+      state.activeCategory = 'All';
+      state.activeSpecial = null;
+      handleSearch('');
+    }
+
+    // ==========================================
+    // 8. SELLER & ADMIN FUNCTIONS
+    // ==========================================
+    function renderSellerProducts() {
+      const list = document.getElementById('sellerProductsList');
+      document.getElementById('sellerProductCount').textContent = PRODUCTS.length;
+      list.innerHTML = PRODUCTS.map(p => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${p.img}" class="w-11 h-11 rounded-xl object-cover" />
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold truncate">${p.name}</div>
+              <div class="text-xs text-[var(--text-muted)]">Rs. ${p.price.toLocaleString()} • ${p.category}</div>
+            </div>
+          </div>
+          <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-bold">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    function openAddProductModal() {
+      document.getElementById('addProductModal').classList.remove('hidden');
+    }
+
+    function closeAddProductModal() {
+      document.getElementById('addProductModal').classList.add('hidden');
+    }
+
+    function saveNewProduct() {
+      const name = document.getElementById('newProdName').value.trim();
+      const price = parseInt(document.getElementById('newProdPrice').value, 10);
+      const category = document.getElementById('newProdCat').value;
+      const img = document.getElementById('newProdImg').value.trim() || 'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=600&q=80';
+
+      if (!name || !price) {
+        showToast('Please enter product name and price');
+        return;
+      }
+
+      PRODUCTS.unshift({
+        id: 'p' + Date.now(),
+        name,
+        category,
+        price,
+        oldPrice: null,
+        rating: 5.0,
+        reviews: 1,
+        shopId: 's1',
+        shopName: 'Hindukush Crafts & Wool',
+        verified: true,
+        flashDeal: false,
+        stockLeft: 10,
+        img,
+        desc: 'Newly listed local item from Chitral.'
+      });
+
+      closeAddProductModal();
+      renderProducts();
+      renderSellerProducts();
+      showToast('Product published to Chitral Digital Bazaar!');
+    }
+
+    function deleteProduct(id) {
+      PRODUCTS = PRODUCTS.filter(p => p.id !== id);
+      renderProducts();
+      renderFlashDeals();
+      renderSellerProducts();
+      showToast('Product removed');
+    }
+
+    function toggleShopStatus() {
+      state.shopOpen = !state.shopOpen;
+      const btn = document.getElementById('shopOpenToggle');
+      btn.textContent = state.shopOpen ? '● Shop Open' : '● Shop Closed';
+      btn.className = state.shopOpen
+        ? 'px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold border border-emerald-500/30'
+        : 'px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-600 text-xs font-bold border border-rose-500/30';
+    }
+
+    function renderAdminApprovals() {
+      const box = document.getElementById('adminShopApprovals');
+      box.innerHTML = SHOPS.map(s => `
+        <div class="surface-subtle rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-bold flex items-center gap-1.5">
+              ${s.name}
+              ${s.verified ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 text-[10px]">Blue Tick Active</span>` : `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[10px]">Unverified</span>`}
+            </div>
+            <div class="text-xs text-[var(--text-muted)]">${s.area} • Status: ${s.status}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleVerifyShop('${s.id}')" class="px-3 py-1.5 rounded-lg bg-sky-500 text-white text-xs font-bold">
+              ${s.verified ? 'Remove Tick' : 'Approve & Verify'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleVerifyShop(shopId) {
+      const shop = SHOPS.find(s => s.id === shopId);
+      if (shop) {
+        shop.verified = !shop.verified;
+        shop.status = 'Approved';
+        PRODUCTS.forEach(p => { if (p.shopId === shopId) p.verified = shop.verified; });
+        renderAdminApprovals();
+        renderShops();
+        renderProducts();
+        showToast(`Updated verification for ${shop.name}`);
+      }
+    }
+
+    // ==========================================
+    // 9. UI HELPERS (Theme, Lang, Drawer, Stories, Spin)
+    // ==========================================
+    function switchWorkspace(name) {
+      ['customer', 'orders', 'seller', 'admin', 'profile'].forEach(ws => {
+        document.getElementById('workspace-' + ws).classList.toggle('hidden', ws !== name);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === name;
+        btn.classList.toggle('text-brand-700', active);
+        btn.classList.toggle('dark:text-brand-500', active);
+        btn.classList.toggle('text-[var(--text-muted)]', !active);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'ur' : 'en';
+      localStorage.setItem('cdb_lang', state.lang);
+      applyLanguage(state.lang);
+      renderCategories();
+      lucide.createIcons();
+    }
+
+    function applyLanguage(lang) {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+      document.getElementById('langLabel').textContent = lang === 'en' ? 'اردو' : 'EN';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.dataset.i18nPlaceholder;
+        if (I18N[lang][key]) el.placeholder = I18N[lang][key];
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      localStorage.setItem('cdb_theme', state.theme);
+      applyTheme(state.theme);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', theme === 'dark' ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('sideDrawerBackdrop').classList.toggle('hidden', !open);
+      const drawer = document.getElementById('sideDrawer');
+      drawer.classList.toggle('-translate-x-full', !open);
+      drawer.classList.toggle('rtl:translate-x-full', !open);
+    }
+
+    function toggleCart(open) {
+      document.getElementById('cartBackdrop').classList.toggle('hidden', !open);
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.toggle('translate-x-full', !open);
+      drawer.classList.toggle('rtl:-translate-x-full', !open);
+    }
+
+    function openStory(id) {
+      const story = STORIES.find(s => s.id === id);
+      if (!story) return;
+      story.seen = true;
+      renderStories();
+      document.getElementById('storyShopAvatar').textContent = story.avatar;
+      document.getElementById('storyShopName').textContent = story.shop;
+      document.getElementById('storyImage').src = story.img;
+      document.getElementById('storyCaption').textContent = story.caption;
+      document.getElementById('storyModal').classList.remove('hidden');
+      const bar = document.getElementById('storyProgress');
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = '100%'; }, 50);
+    }
+
+    function closeStory() {
+      document.getElementById('storyModal').classList.add('hidden');
+    }
+
+    function cycleLocation() {
+      state.locationIdx = (state.locationIdx + 1) % LOCATIONS.length;
+      document.getElementById('currentLocationLabel').textContent = LOCATIONS[state.locationIdx];
+      showToast(`Location set to ${LOCATIONS[state.locationIdx]}`);
+    }
+
+    function setHeroSlide(idx) {
+      const slide = HERO_SLIDES[idx];
+      document.getElementById('heroTag').textContent = slide.tag;
+      document.getElementById('heroTitle').textContent = slide.title;
+      document.getElementById('heroSubtitle').textContent = slide.sub;
+      document.querySelectorAll('.hero-dot').forEach((dot, i) => {
+        dot.className = i === idx
+          ? 'hero-dot w-6 h-1.5 rounded-full bg-white transition-all'
+          : 'hero-dot w-2 h-1.5 rounded-full bg-white/40 transition-all';
+      });
+    }
+
+    function openSpinWheel() {
+      const rewards = [50, 100, 150, 200];
+      const won = rewards[Math.floor(Math.random() * rewards.length)];
+      state.points += won;
+      saveState();
+      document.getElementById('bazaarPoints').textContent = `${state.points} pts`;
+      showToast(`🎉 Congratulations! You won +${won} Bazaar Points!`);
+    }
+
+    function startCountdown() {
+      setInterval(() => {
+        const now = new Date();
+        const end = new Date();
+        end.setHours(23, 59, 59, 999);
+        const diff = Math.max(0, end - now);
+        const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        const el = document.getElementById('countdownTimer');
+        if (el) el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function saveState() {
+      localStorage.setItem('cdb_cart', JSON.stringify(state.cart));
+      localStorage.setItem('cdb_likes', JSON.stringify(state.likes));
+      localStorage.setItem('cdb_orders', JSON.stringify(state.orders));
+      localStorage.setItem('cdb_points', String(state.points));
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
